@@ -1,22 +1,25 @@
 {
-  "name": "it-lease-hub",
-  "version": "1.0.0",
-  "description": "IT Lease and Inventory Management Application",
-  "main": "server.js",
+  "name": "inventory",
+  "version": "2.0.0",
+  "description": "System inwentaryzacji i ewidencji majątku — sprzęt, wydania, transfery, serwis, spisy z natury, materiały i licencje",
+  "main": "server/index.js",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "seed": "node seed.js",
-    "seed:clean": "node seed.js --clean"
+    "start": "node server/index.js",
+    "dev": "node --watch-path=server server/index.js",
+    "seed": "node scripts/seed.js",
+    "seed:clean": "node scripts/seed.js --clean",
+    "create-admin": "node scripts/create-admin.js",
+    "test": "node --test"
   },
   "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.2.1",
-    "nodemailer": "^9.0.3"
-  },
-  "private": true
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^10.6.6",
+    "pg": "^8.16.0",
+    "qrcode": "^1.5.4"
+  }
 }

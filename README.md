@@ -1,92 +1,47 @@
-# IT Lease Hub — Zarządzanie i Inwentaryzacja Sprzętu IT
+# Inwentaryzacja
 
-System do ewidencji sprzętu komputerowego, rozliczania umów leasingowych, kontroli faktur oraz obsługi wydań pracowniczych i transferów między oddziałami.
+System ewidencji i inwentaryzacji majątku firmy: sprzęt z kodami QR, wydania pracownikom z podpisem i protokołem, transfery między oddziałami, serwis, spisy z natury ze skanowaniem (także offline), materiały, licencje, raporty i powiadomienia e-mail.
 
----
+Działa lokalnie bez konfiguracji (SQLite), a na hostingu z PostgreSQL.
 
 ## Szybki start
 
-Wymagania: [Node.js](https://nodejs.org/) (v18+). Baza danych MongoDB jest opcjonalna – jeśli nie jest uruchomiona, aplikacja automatycznie korzysta z lokalnego pliku JSON (`db.json`).
+Wymagany [Node.js](https://nodejs.org/) 22.13+ (zalecany 24 LTS).
 
 ```bash
-# 1. Klonowanie repozytorium
-git clone https://github.com/kkamilll/Inventory.git
-cd Inventory
-
-# 2. Instalacja zależności
 npm install
-
-# 3. Wypełnienie bazy przykładowymi danymi
-npm run seed
-
-# 4. Uruchomienie aplikacji
-npm run dev
+npm run seed   # opcjonalnie: dane demo
+npm start      # http://localhost:3000
 ```
 
-Aplikacja dostępna jest pod adresem: **http://localhost:3000**
+Logowanie: `admin@firma.pl` / `admin123`. Zmień hasło po pierwszym logowaniu.
 
----
+Dane demo zawierają też konta z innymi rolami: `it@firma.pl` / `it123456`, `ksiegowosc@firma.pl` / `ksieg123`, `spis@firma.pl` / `spis1234`, `podglad@firma.pl` / `podglad1`.
 
-## Konta testowe
+## Funkcje
 
-Po wykonaniu `npm run seed` dostępne są gotowe konta dla poszczególnych ról:
+- **Zasoby:** automatyczne numery, kategorie z własnymi polami, gwarancje, leasing, etykiety QR, import i eksport CSV, akcje zbiorcze
+- **Wydania i zwroty:** termin zwrotu, podpis na ekranie, protokoły do druku lub PDF
+- **Inwentaryzacja:** skanowanie czytnikiem lub kamerą, braki i nadwyżki, rozliczenie różnic, praca bez internetu
+- **Transfery, serwis, materiały eksploatacyjne, licencje** (z przypisaniami do osób i sprzętu)
+- **13 raportów:** m.in. amortyzacja, leasingi, gwarancje, koszty serwisu
+- **Automatyzacja:** codzienne podsumowanie e-mail z alertami, automatyczne kopie zapasowe
+- **Role i bezpieczeństwo:** 5 ról, dziennik zmian, CSP, ochrona CSRF, unieważnianie sesji
+- **Wygoda:** motyw jasny i ciemny, widok mobilny, instalacja jako aplikacja (PWA)
 
-| Rola | Email | Hasło | Uprawnienia |
-|---|---|---|---|
-| **Administrator IT** | `admin@firma.pl` | `admin123` | Pełny dostęp do systemu, użytkowników i oddziałów |
-| **Pracownik IT** | `it@firma.pl` | `it123456` | Ewidencja sprzętu, wydania, zwroty, transfery |
-| **Księgowość** | `ksiegowosc@firma.pl` | `ksieg123` | Leasing, faktury, rozliczenia finansowe, kalkulator TCO |
-
----
-
-## Główne funkcje
-
-- **Zarządzanie sprzętem**: Laptopy, komputery stacjonarne, monitory; filtrowanie po oddziałach, statusie, wyszukiwanie na żywo, eksport raportu PDF.
-- **Wydania i zwroty**: Przypisywanie sprzętu do pracowników z terminem zwrotu, weryfikacja stanu technicznego przy zwrocie.
-- **Leasing i rozliczenia**: Porównywanie rat umownych z kwotami z faktur (wykrywanie rozbieżności), kalkulator TCO / rat leasingu, powiadomienia o kończących się umowach.
-- **Obsługa wielu oddziałów**: Dynamiczne zarządzanie lokalizacjami firmy, oznaczanie centrali, transfery międzymiastowe ze statusem *w transporcie*.
-- **Role i uprawnienia (RBAC)**: Dedykowane widoki i uprawnienia dla IT oraz Księgowości.
-- **Baza danych bez konfiguracji**: Automatyczne przełączanie między MongoDB a lokalnym plikiem `db.json`.
-- **Bezpieczeństwo**: Autoryzacja JWT, haszowanie haseł bcrypt, reset hasła kodem OTP.
-
----
-
-## Przydatne komendy
+## Komendy
 
 | Komenda | Opis |
 |---|---|
-| `npm run dev` | Uruchomienie serwera z automatycznym przeładowaniem (nodemon) |
-| `npm start` | Standardowe uruchomienie serwera |
-| `npm run seed` | Zresetowanie bazy i wgranie danych demonstracyjnych |
-| `npm run seed:clean` | Wyczyszczenie bazy (pozostawia tylko konto administratora) |
+| `npm start` | uruchomienie |
+| `npm run dev` | uruchomienie z automatycznym restartem po zmianach |
+| `npm test` | testy API |
+| `npm run seed` | **czyści bazę** i wgrywa dane demo (zablokowane przy `NODE_ENV=production`) |
+| `npm run create-admin -- email haslo` | tworzy administratora albo resetuje mu hasło |
 
----
+## Dokumentacja
 
-## Konfiguracja (`.env`)
+- [Wdrożenie na hosting i konfiguracja](docs/hosting.md)
+- [Bezpieczeństwo](docs/security.md)
 
-Plik `.env` jest opcjonalny w trybie lokalnym – domyślne ustawienia działają od razu po instalacji:
-
-- `PORT` – port serwera (domyślnie `3000`)
-- `MONGO_URI` – adres MongoDB (opcjonalny, domyślnie lokalny plik JSON)
-- `JWT_SECRET` – klucz do podpisywania tokenów logowania
-- `SMTP_*` – opcjonalna konfiguracja skrzynki e-mail do wysyłki kodów resetu hasła (w trybie dev kody wypisywane są w konsoli)
-
----
-
-## Struktura projektu
-
-```text
-├── models/          # Schematy bazy danych (Sprzęt, Wydania, Użytkownicy, Oddziały, Aktywności)
-├── public/          # Panel użytkownika (HTML, CSS Dark Glassmorphism, JS)
-├── db.js            # Warstwa danych (MongoDB + lokalny fallback JSON)
-├── mailer.js        # Moduł wysyłki e-mail / symulator konsolowy
-├── seed.js          # Skrypt zasilania bazy danymi testowymi
-├── server.js        # Główny serwer Express i API REST
-└── package.json     # Zależności i skrypty npm
-```
-
----
-
-## Licencja
-
-Projekt udostępniany na licencji [MIT](LICENSE).
+**Technologie:** Node.js (wbudowany `node:sqlite`), Express 5, PostgreSQL, frontend w czystym JavaScript bez kroku budowania.

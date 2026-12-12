@@ -1,0 +1,14 @@
+{
+  "name": "Inwentaryzacja",
+  "short_name": "Inwentarz",
+  "description": "Ewidencja i inwentaryzacja majątku firmy",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "pl",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

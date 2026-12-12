@@ -1,0 +1,35 @@
+# Uruchomienie na serwerze:  docker compose up -d
+# Przed startem utwórz plik .env (wzór: .env.example) i ustaw co najmniej JWT_SECRET, ADMIN_PASSWORD, POSTGRES_PASSWORD.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://inventory:${POSTGRES_PASSWORD:?ustaw POSTGRES_PASSWORD w .env}@db:5432/inventory
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - app-data:/app/data   # załączniki
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  app-data:
+  db-data:
